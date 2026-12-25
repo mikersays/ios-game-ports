@@ -41,13 +41,24 @@ builds the signed app in `games/<name>/build-device/`.[^build]
    - Point `configFiles` at `../../Signing.xcconfig`.
    - Set the app's bundle ID to `$(BUNDLE_ID_PREFIX).<name>`.
    - Do not set a team ID.
-4. Build and install it with the shared scripts.
-5. Add a row to the table in the root `README.md`.
-6. Add the port's concepts in `knowledge/<name>/`.
+4. Add [the save sync](../save-sync/design.md):
+   - In `project.yml`, copy the lines with `SaveSync` and `SAVE_SYNC` from
+     another game. They add the shared sources, the entitlements,
+     `SaveSyncEnabled`, and the UI test.
+   - Find out which files the game writes, also at launch and during the story.
+     Describe them in `App/Sources/SaveRules+<Name>.swift`.
+   - In the game's view controller, call `SaveSync.make`, and start the game
+     through `prepare`. If `make` returns nil, start the game directly.
+   - Stop the game completely in `stop`. A game that still runs can write its
+     old saves over the new ones.
+5. Build and install it with the shared scripts.
+6. Add a row to the table in the root `README.md`.
+7. Add the port's concepts in `knowledge/<name>/`.
 
 # Shared code
 
-Only signing, building, and installing are shared. The code that runs RPG Maker
+Signing, building, installing, and the save sync in `shared/SaveSync/` are
+shared. The code that runs RPG Maker
 MV games in a web view is in `games/omori/`. When a second RPG Maker MV game
 arrives, move the common parts to a shared folder, because only then is it clear
 which parts are common.

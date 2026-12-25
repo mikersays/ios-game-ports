@@ -131,6 +131,19 @@ final class SyncEngineTests: XCTestCase {
         XCTAssertNil(try pad.check().choices)
     }
 
+    func testEqualSetsShowTheNewestName() throws {
+        let third = try Device("Third", root)
+        try phone.save("file0", "a")
+        _ = try phone.check()
+        try pad.pull()
+        for text in ["b", "a"] {
+            try pad.save("file0", text)
+            _ = try pad.check()
+        }
+        try third.save("file0", "third")
+        XCTAssertEqual(try XCTUnwrap(third.check().choices).map(\.deviceName), ["Third", "iPad"])
+    }
+
     // MARK: - First sync
 
     func testFreshDeviceNeverReplacesProgress() throws {
@@ -305,6 +318,7 @@ final class SyncEngineTests: XCTestCase {
         let journal = SyncEngine.Journal(set: chosen, old: old.files, oldSavedAt: old.savedAt, oldState: state)
         try PropertyListEncoder().encode(journal).write(to: pad.engine.journalFile)
         try pad.save("file0", "new 0")
+        try pad.save("file1", "played without the sync")
         try pad.delete("undertale.ini")
         let saves = pad.url("file0").deletingLastPathComponent().path
         try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: saves)
@@ -320,6 +334,7 @@ final class SyncEngineTests: XCTestCase {
         try pad.engine.finishReplacement()
         XCTAssertFalse(pad.engine.isReplacementPending)
         XCTAssertEqual(try pad.files(), try phone.files())
+        XCTAssertTrue(pad.engine.backups.all().contains { $0.files["save/file1"] == Data("played without the sync".utf8) })
         XCTAssertEqual(try pad.check().outcome, .current)
         XCTAssertEqual(try phone.check().outcome, .current)
     }
@@ -439,6 +454,27 @@ final class SyncEngineTests: XCTestCase {
         }
         let kept = phone.engine.backups.all().map { String(decoding: $0.files["save/file0"]!, as: UTF8.self) }
         XCTAssertEqual(kept, (6...15).reversed().map(String.init))
+    }
+
+    func testFailedAttemptsDoNotPushOutBackups() throws {
+        try pad.engine.backups.add(SaveSet(device: "d", deviceName: "n", savedAt: .distantPast,
+                                           version: Version(), files: ["save/file0": Data("older".utf8)]))
+        let (set, _) = try prepareFailingCopy()
+        try block("file7")
+        for _ in 0..<12 {
+            let report = try pad.check()
+            XCTAssertThrowsError(try pad.engine.use(set, from: report))
+        }
+        XCTAssertEqual(pad.engine.backups.all().count, 2)
+        XCTAssertEqual(pad.engine.backups.all().last?.files["save/file0"], Data("older".utf8))
+    }
+
+    func testFileFromAnEarlierFormatIsReadable() throws {
+        struct Envelope: Codable { var format: Int, checksum: Data, payload: Data }
+        let set = SaveSet(device: "d", deviceName: "n", savedAt: .distantPast, version: Version(), files: [:])
+        var envelope = try PropertyListDecoder().decode(Envelope.self, from: set.encoded())
+        envelope.format = SaveSet.format - 1
+        XCTAssertEqual(try SaveSet(encoded: PropertyListEncoder().encode(envelope)), set)
     }
 
     func testPathsOutsideTheSaveFolderAreIgnored() throws {

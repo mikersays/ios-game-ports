@@ -136,7 +136,15 @@ final class SyncEngine {
         var groups: [String: SaveSet] = [:]
         for set in sets where set.device != state.device {
             let key = rules.fingerprint(set.files)
-            if groups[key] == nil { groups[key] = set } else { groups[key]!.version.merge(set.version) }
+            guard let other = groups[key] else {
+                groups[key] = set
+                continue
+            }
+            // The player sees the name and the time of the newest one.
+            var newest = set.version.isNewer(than: other.version) ? set : other
+            newest.version.merge(set.version)
+            newest.version.merge(other.version)
+            groups[key] = newest
         }
         if let same = groups.removeValue(forKey: print), !same.version.isEmpty {
             if state.fingerprint != print { state.version = Version() }
@@ -277,6 +285,13 @@ final class SyncEngine {
             try save(newIdentity())
             return try FileManager.default.removeItem(at: journalFile)
         }
+        // A build without the sync can run the game before the copy is finished.
+        // Keep the progress that neither set contains.
+        let current = try folder.read()
+        if current.files.contains(where: { journal.old[$0.key] != $0.value && journal.set.files[$0.key] != $0.value }) {
+            try backups.add(SaveSet(device: journal.oldState.device, deviceName: deviceName, savedAt: current.savedAt,
+                                    version: Version(), files: current.files))
+        }
         var state = journal.oldState
         state.version = journal.set.version
         state.fingerprint = rules.fingerprint(journal.set.files)
@@ -332,7 +347,10 @@ struct Backups {
         let old = files()
         let name = "\((old.first?.number ?? 0) + 1).\(SaveSet.fileExtension)"
         try set.encoded().write(to: folder.appendingPathComponent(name), options: .atomic)
-        for file in old.dropFirst(Self.limit - 1) { try? FileManager.default.removeItem(at: file.url) }
+        // A repeated attempt must not push out older sets, so keep equal sets once.
+        let different = old.filter { (try? SaveSet(encoded: Data(contentsOf: $0.url)))?.files != set.files }
+        let kept = Set(different.prefix(Self.limit - 1).map(\.number))
+        for file in old where !kept.contains(file.number) { try? FileManager.default.removeItem(at: file.url) }
     }
 
     /// The newest backup comes first.

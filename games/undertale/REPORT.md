@@ -23,6 +23,24 @@ The app's log shows the start, the opening, the settings, and the name menu,
 without errors. The owner reported that the joystick covered the menus. The ring
 now stays beside the picture. The owner has not confirmed that change yet.
 
+## Save sync
+
+The sync passed its tests on the Mac and in the Simulator, with a folder in place
+of iCloud. **No test has used real iCloud or two real devices**, because Xcode
+could not create the profile for the iCloud container on 2026-12-25.
+
+| Area | Evidence |
+| --- | --- |
+| Rules | 33 tests with simulated devices, such as offline play, conflicts, a slow clock, and interrupted copies. |
+| New device | After a new install, the save files are identical. |
+| Newer saves | While the title screen shows, the app offers them, and then it restarts the game with them. |
+| Conflict | The app asks before the game starts. Both answers work, and so does restoring a backup. |
+| Feature off | The game starts, saves, and loads without a sync status. The signed device build has no iCloud entitlement. |
+
+Not verified: the iCloud container, the transfer time, the upload when the app
+goes to the background, the offline message, and an exchange between an iPhone and
+an iPad in either direction.
+
 ## Not verified
 
 - Sound, speed, memory, and battery use on a device.

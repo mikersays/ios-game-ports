@@ -25,6 +25,24 @@ has no build yet.
 | Cheats | Each cheat changes the game's value. Level, money, statistics, and a skill survive a save and a cold launch. Undo restores the save byte for byte. |
 | Memory | The web process used 842 MB, the app 283 MB, and the GPU process 246 MB after a test session. |
 
+## Save sync
+
+The sync passed its tests on the Mac and in the Simulator, with a folder in place
+of iCloud. **No test has used real iCloud or two real devices**, because Xcode
+could not create the profile for the iCloud container on 2026-12-25.
+
+| Area | Evidence |
+| --- | --- |
+| Rules | 33 tests with simulated devices, such as offline play, conflicts, a slow clock, and interrupted copies. |
+| New device | After a new install, the game gets the same files and continues at the same place. |
+| Newer saves | While the title screen shows, the app offers them, and then it restarts the game with them. |
+| Conflict | The app asks before the game starts. The saves of the other device replaced the local ones. |
+| Feature off | The game starts, saves, and loads without a sync status. The signed device build has no iCloud entitlement. |
+
+Not verified: the iCloud container, the transfer time, the upload when the app
+goes to the background, the offline message, and an exchange between an iPhone and
+an iPad in either direction.
+
 ## Not verified
 
 The iPhone report did not name these items, so they stay on the list.
@@ -54,7 +72,7 @@ The iPhone report did not name these items, so they stay on the list.
 - If iOS ends the web process to free memory, the app returns to the title
   screen, and unsaved progress is lost.
 - "Quit" in the game's options returns to the title screen.
-- iCloud save sync does not exist.
+- Achievements and the button layout do not sync through iCloud.
 - The first cheat of a session makes a backup. Backups are never deleted
   automatically.
 

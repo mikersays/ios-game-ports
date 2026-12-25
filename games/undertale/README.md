@@ -41,6 +41,9 @@ Your saves are in the Files app, under **On My iPhone** or **On My iPad**, in
 `UNDERTALE/save`. To import saves from a computer, close the app, copy the files
 into that folder, and then open the app.
 
+To keep the saves the same on your iPhone and your iPad, turn on
+[the save sync](../../shared/SaveSync/README.md).
+
 ## Learn more
 
 - [REPORT.md](REPORT.md) lists what works and what nobody has verified.

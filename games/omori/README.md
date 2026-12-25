@@ -41,6 +41,9 @@ Your saves are in the Files app, under **On My iPhone** or **On My iPad**, in
 `OMORI/save`. To import saves from a computer, close the app, copy the
 `.rpgsave` files into that folder, and then open the app.
 
+To keep the saves the same on your iPhone and your iPad, turn on
+[the save sync](../../shared/SaveSync/README.md).
+
 ## Cheats
 
 Every cheat is off when the app starts. The first cheat of a session copies your

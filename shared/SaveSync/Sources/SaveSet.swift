@@ -25,7 +25,8 @@ struct Version: Codable, Equatable {
 struct SaveSet: Codable, Equatable {
     static let fileExtension = "saveset"
     /// Raise this number when `SaveRules.isSave` of a game changes. Otherwise, an
-    /// older build drops the files that it does not know.
+    /// older build drops the files that it does not know. Keep the fields of
+    /// `Envelope`, because older builds must still recognize the file.
     static let format = 1
 
     /// The random ID of the device that wrote this copy.
@@ -56,7 +57,7 @@ struct SaveSet: Codable, Equatable {
     /// Throws for a damaged file, and for a format from a later version of the app.
     init(encoded data: Data) throws {
         guard let envelope = try? PropertyListDecoder().decode(Envelope.self, from: data) else { throw Unreadable.damaged }
-        guard envelope.format == Self.format else { throw Unreadable.laterFormat }
+        guard envelope.format <= Self.format else { throw Unreadable.laterFormat }
         guard envelope.checksum == Data(SHA256.hash(data: envelope.payload)),
               let set = try? PropertyListDecoder().decode(SaveSet.self, from: envelope.payload) else {
             throw Unreadable.damaged

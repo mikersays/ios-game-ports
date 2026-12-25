@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-25
+* **Creation**: Added the design of the iCloud save sync, and the steps to add it to a new game
 * **Update**: Undertale: recorded the sound fix, the joystick position, and the tests
 * **Creation**: Added the architecture of the Undertale port
 * **Update**: Turned the repository into a collection: OMORI moved to games/omori, its concepts moved to omori/, and a playbook explains how to add a game

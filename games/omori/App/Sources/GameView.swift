@@ -15,7 +15,7 @@ final class GameViewController: UIViewController, WKScriptMessageHandler, WKNavi
     private var observers: [NSObjectProtocol] = []
     private var sync: SaveSync?
     private var onStop: (() -> Void)?
-    /// True while the save sync replaces the saves.
+    /// True while the save sync prepares or replaces the saves.
     private var isStopped = false
 
     override var prefersHomeIndicatorAutoHidden: Bool { true }
@@ -61,7 +61,12 @@ final class GameViewController: UIViewController, WKScriptMessageHandler, WKNavi
             isAtTitle: { [weak self] answer in self?.isAtTitle(answer) ?? answer(false) },
             resumeInput: { [weak self] in _ = self?.web.becomeFirstResponder() },
             log: { [server] in server.log($0) }))
-        if let sync { sync.prepare() } else { load() }
+        if let sync {
+            isStopped = true
+            sync.prepare()
+        } else {
+            load()
+        }
     }
 
     /// Unloads the page, because the game keeps its saves in memory.

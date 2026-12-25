@@ -59,6 +59,12 @@ The bundle ID is `personal.<team ID>.<game>`. To choose another prefix, run
 `scripts/configure.sh <team ID> <prefix>`. An update keeps your saves if the
 team ID and the prefix stay the same.
 
+## Sync your saves
+
+With a paid developer membership, the games can sync your saves between your
+iPhone and your iPad through iCloud. See
+[the save sync](shared/SaveSync/README.md).
+
 ## Add a game
 
 See [the guide](knowledge/playbooks/add-a-game.md). The other files in
