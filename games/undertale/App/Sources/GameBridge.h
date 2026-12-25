@@ -17,6 +17,8 @@ void game_stop(void);
 /// Frames per second that the current room asks for.
 double game_rate(void);
 int game_frame(void);
+/// The name of the current room, or an empty string.
+const char *game_room(void);
 
 /// Queues a key change. `key` is a GameMaker (Windows) virtual key code.
 void game_key(int key, bool down);

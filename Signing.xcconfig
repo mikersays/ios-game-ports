@@ -4,4 +4,10 @@ DEVELOPMENT_TEAM =
 // Each game adds its name, as in personal.<team ID>.omori. Apple allows one team
 // per bundle ID, so the default prefix contains the team ID.
 BUNDLE_ID_PREFIX = personal.$(DEVELOPMENT_TEAM:default=local)
+// iCloud save sync needs a paid membership. `scripts/configure.sh --save-sync on`
+// turns it on in Signing.local.xcconfig.
+SAVE_SYNC = NO
+SAVE_SYNC_ENTITLEMENTS_NO =
+SAVE_SYNC_ENTITLEMENTS_YES = $(SRCROOT)/../../shared/SaveSync/SaveSync.entitlements
+SAVE_SYNC_ENTITLEMENTS = $(SAVE_SYNC_ENTITLEMENTS_$(SAVE_SYNC))
 #include? "Signing.local.xcconfig"

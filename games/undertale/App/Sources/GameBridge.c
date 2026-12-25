@@ -206,6 +206,8 @@ double game_rate(void) {
 
 int game_frame(void) { return runner ? runner->frameCount : 0; }
 
+const char *game_room(void) { return runner && runner->currentRoom ? runner->currentRoom->name : ""; }
+
 GameResult game_step(int width, int height, float seconds) {
     if (!runner || runner->shouldExit) return GAME_ENDED;
 

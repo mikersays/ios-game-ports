@@ -13,6 +13,10 @@ final class GameViewController: UIViewController, WKScriptMessageHandler, WKNavi
     private let server = GameServer()
     private var web: WKWebView!
     private var observers: [NSObjectProtocol] = []
+    private var sync: SaveSync?
+    private var onStop: (() -> Void)?
+    /// True while the save sync replaces the saves.
+    private var isStopped = false
 
     override var prefersHomeIndicatorAutoHidden: Bool { true }
     override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .all }
@@ -48,10 +52,33 @@ final class GameViewController: UIViewController, WKScriptMessageHandler, WKNavi
             web.bottomAnchor.constraint(equalTo: view.bottomAnchor),
         ])
         observe()
-        load()
+        sync = SaveSync.make(rules: .omori, host: self, game: .init(
+            stop: { [weak self] done in self?.stop(done) },
+            start: { [weak self] in
+                self?.isStopped = false
+                self?.load()
+            },
+            isAtTitle: { [weak self] answer in self?.isAtTitle(answer) ?? answer(false) },
+            resumeInput: { [weak self] in _ = self?.web.becomeFirstResponder() },
+            log: { [server] in server.log($0) }))
+        if let sync { sync.prepare() } else { load() }
+    }
+
+    /// Unloads the page, because the game keeps its saves in memory.
+    private func stop(_ done: @escaping () -> Void) {
+        isStopped = true
+        onStop = done
+        web.loadHTMLString("", baseURL: nil)
+    }
+
+    private func isAtTitle(_ answer: @escaping (Bool) -> Void) {
+        web.evaluateJavaScript("globalThis.SceneManager?._scene?.constructor.name === 'Scene_OmoriTitleScreen'") { result, _ in
+            answer(result as? Bool ?? false)
+        }
     }
 
     private func load() {
+        guard !isStopped else { return }
         web.load(URLRequest(url: URL(string: "\(GameServer.scheme)://game/index.html")!))
     }
 
@@ -94,6 +121,10 @@ final class GameViewController: UIViewController, WKScriptMessageHandler, WKNavi
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        if let done = onStop {
+            onStop = nil
+            return done()
+        }
         web.becomeFirstResponder()
         updateControllerState()
         #if targetEnvironment(simulator)
@@ -116,6 +147,10 @@ final class GameViewController: UIViewController, WKScriptMessageHandler, WKNavi
     /// iOS can end the web process to free memory. Reload to the title screen.
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         server.log("app: the web content process ended; reloading")
+        if let done = onStop {
+            onStop = nil
+            return done()
+        }
         load()
     }
 

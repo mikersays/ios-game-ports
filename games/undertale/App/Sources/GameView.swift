@@ -27,6 +27,7 @@ final class GameViewController: UIViewController {
     private var playedLine = 0
     private var held: [Key] = []
     private var heldSteps = 0
+    private var sync: SaveSync?
 
     override var prefersHomeIndicatorAutoHidden: Bool { true }
     override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .all }
@@ -70,7 +71,33 @@ final class GameViewController: UIViewController {
         link.add(to: .main, forMode: .common)
         self.link = link
         updateControllers()
-        start()
+        sync = SaveSync.make(rules: .undertale, host: self, game: .init(
+            stop: { [weak self] done in
+                self?.stop()
+                done()
+            },
+            start: { [weak self] in self?.start() },
+            isAtTitle: { [weak self] answer in answer(self?.isAtTitle ?? false) },
+            resumeInput: { [weak self] in _ = self?.becomeFirstResponder() },
+            log: { game_log($0) }))
+        if let sync { sync.prepare() } else { start() }
+    }
+
+    /// Unloads the engine, because the game keeps its saves in memory.
+    private func stop() {
+        // While it is hidden, a tap starts the game.
+        frameView.isHidden = false
+        guard running else { return }
+        running = false
+        releaseKeys()
+        EAGLContext.setCurrent(frameView.context)
+        game_stop()
+    }
+
+    /// The opening, the name menu, and the screen after the game closes itself.
+    private var isAtTitle: Bool {
+        guard running else { return frameView.isHidden }
+        return ["room_start", "room_introstory", "room_introimage", "room_intromenu"].contains(String(cString: game_room()))
     }
 
     // MARK: - Game
@@ -82,6 +109,7 @@ final class GameViewController: UIViewController {
         let begin = CACurrentMediaTime()
         // Before the engine opens the audio device.
         activateAudio()
+        frameView.isHidden = false
         running = game_start(dataPath, documents.appendingPathComponent("save").path, frameView.framebuffer)
         #if targetEnvironment(simulator)
         if ProcessInfo.processInfo.environment["UNDERTALE_RECORD"] != nil {
@@ -96,7 +124,8 @@ final class GameViewController: UIViewController {
     }
 
     @objc private func tick(_ link: CADisplayLink) {
-        guard running, UIApplication.shared.applicationState == .active else {
+        // A question of the save sync also pauses the game.
+        guard running, presentedViewController == nil, UIApplication.shared.applicationState == .active else {
             last = 0
             return
         }
