@@ -26,8 +26,10 @@ now stays beside the picture. The owner has not confirmed that change yet.
 ## Save sync
 
 The sync passed its tests on the Mac and in the Simulator, with a folder in place
-of iCloud. **No test has used real iCloud or two real devices**, because Xcode
-could not create the profile for the iCloud container on 2026-12-25.
+of iCloud. Signed builds with
+the iCloud container exist since 2026-12-25. The build starts on an iPhone and
+an iPad. **No save has moved through real
+iCloud between two devices yet.**
 
 | Area | Evidence |
 | --- | --- |

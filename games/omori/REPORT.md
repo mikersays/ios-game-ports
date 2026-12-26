@@ -1,14 +1,14 @@
 # Status report: 2026-12-25
 
-The game works on an iPhone. The detailed tests ran in the Simulator. The iPad
-has no build yet.
+The game works on an iPhone. The detailed tests ran in the Simulator. The iPad has an
+older build.
 
 ## Devices
 
 | Device | State |
 | --- | --- |
 | iPhone 18 Pro | Works, as reported by the owner on 2026-12-25. The report did not cover each feature. The app's log shows that the build with the joystick and the cheats started. It also has one `AbortError` promise rejection, without a visible effect. The cause is not known. |
-| iPad | Not installed, because the iPad was locked. |
+| iPad mini | A build without the save sync is installed and started on 2026-12-25. Nobody has reported how it plays. |
 
 ## Verified in the Simulator (iOS 27.0)
 
@@ -28,8 +28,9 @@ has no build yet.
 ## Save sync
 
 The sync passed its tests on the Mac and in the Simulator, with a folder in place
-of iCloud. **No test has used real iCloud or two real devices**, because Xcode
-could not create the profile for the iCloud container on 2026-12-25.
+of iCloud. Signed builds with
+the iCloud container exist since 2026-12-25. The build starts on an iPhone. **No save has moved through real
+iCloud between two devices yet.**
 
 | Area | Evidence |
 | --- | --- |
